@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GameHub - Premium Gaming Accounts Marketplace</title>
+    <style>
+        :root {
+            --primary-dark: #121212;
+            --secondary-dark: #1e1e1e;
+            --accent-color: #4a6fa5;
+            --text-light: #e0e0e0;
+            --highlight: #2e7d32;
+            --danger: #c62828;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--primary-dark);
+            color: var(--text-light);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Header Styles */
+        header {
+            background-color: var(--secondary-dark);
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--accent-color);
+            text-decoration: none;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 25px;
+        }
+        
+        .nav-links a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: var(--accent-color);
+        }
+        
+        .auth-buttons .btn {
+            margin-left: 10px;
+            padding: 8px 16px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .btn-login {
+            background-color: var(--accent-color);
+            color: white;
+            border: 1px solid var(--accent-color);
+        }
+        
+        .btn-login:hover {
+            background-color: transparent;
+            color: var(--accent-color);
+        }
+        
+        .btn-register {
+            background-color: transparent;
+            color: var(--accent-color);
+            border: 1px solid var(--accent-color);
+        }
+        
+        .btn-register:hover {
+            background-color: var(--accent-color);
+            color: white;
+        }
+        
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(to right, rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.6)), url('https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/301a7542-23d2-4e0c-9fc7-16be0e110c10.png') no-repeat center center/cover;
+            height: 400px;
+            display: flex;
+            align-items: center;
+            text-align: center;
+            color: white;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        
+        .hero p {
+            font-size: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .btn-hero {
+            padding: 12px 28px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-hero:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        /* Main Content Sections */
+        .section-title {
+            text-align: center;
+            margin: 60px 0 40px;
+            font-size: 36px;
+            position: relative;
+        }
+        
+        .section-title::after {
+            content: "";
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 3px;
+            background-color: var(--accent-color);
+        }
+        
+        /* Account Grid */
+        .account-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .account-card {
+            background-color: var(--secondary-dark);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .account-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        }
+        
+        .account-image {
+            height: 180px;
+            overflow: hidden;
+        }
+        
+        .account-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+        
+        .account-card:hover .account-image img {
+            transform: scale(1.1);
+        }
+        
+        .account-info {
+            padding: 20px;
+        }
+        
+        .account-title {
+            font-size: 20px;
+            margin-bottom: 10px;
+            color: white;
+        }
+        
+        .account-game {
+            color: #aaa;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+        
+        .account-price {
+            font-size: 22px;
+            font-weight: 700;
+            color: var(--highlight);
+            margin-bottom: 15px;
+        }
+        
+        .account-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            font-size: 14px;
+            color: #aaa;
+        }
+        
+        .btn-buy {
+            display: block;
+            width: 100%;
+            padding: 10px;
+            background-color: var(--highlight);
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-buy:hover {
+            background-color: #1b5e20;
+        }
+        
+        /* Sell Account Form */
+        .sell-form {
+            background-color: var(--secondary-dark);
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 800px;
+            margin: 0 auto 60px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px;
+            background-color: #333;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: white;
+            font-size: 16px;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-color);
+        }
+        
+        textarea.form-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .file-upload {
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .file-upload-btn {
+            background-color: #444;
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+        
+        .file-upload-preview {
+            max-width: 100%;
+            max-height: 200px;
+            display: none;
+            margin-top: 10px;
+        }
+        
+        .btn-submit {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .btn-submit:hover {
+            background-color: #3c5b8a;
+        }
+        
+        /* Lucky Spin */
+        .spin-container {
+            text-align: center;
+            margin: 60px 0;
+        }
+        
+        .spin-wheel {
+            width: 300px;
+            height: 300px;
+            margin: 0 auto;
+            position: relative;
+            border-radius: 50%;
+            overflow: hidden;
+            box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+            background-color: var(--secondary-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .wheel-center {
+            width: 50px;
+            height: 50px;
+            background-color: var(--primary-dark);
+            border-radius: 50%;
+            position: absolute;
+            z-index: 10;
+            border: 3px solid var(--accent-color);
+            cursor: pointer;
+        }
+        
+        .wheel-center::after {
+            content: "";
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-bottom: 25px solid var(--accent-color);
+        }
+        
+        .wheel-section {
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            clip-path: polygon(50% 50%, 100% 0, 100% 100%);
+            transform-origin: top left;
+            background-color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: bold;
+            color: white;
+        }
+        
+        .btn-spin {
+            margin-top: 30px;
+            padding: 12px 30px;
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-spin:hover {
+            background-color: #3c5b8a;
+        }
+        
+        /* Footer */
+        footer {
+            background-color: var(--secondary-dark);
+            padding: 40px 0 20px;
+        }
+        
+        .footer-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+        
+        .footer-col h3 {
+            color: white;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        
+        .footer-col ul {
+            list-style: none;
+        }
+        
+        .footer-col ul li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-col ul li a {
+            color: #aaa;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        
+        .footer-col ul li a:hover {
+            color: var(--accent-color);
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #444;
+            color: #777;
+            font-size: 14px;
+        }
+        
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            overflow: auto;
+        }
+        
+        .modal-content {
+            background-color: var(--secondary-dark);
+            margin: 10% auto;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            position: relative;
+            animation: modalopen 0.4s;
+        }
+        
+        @keyframes modalopen {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 24px;
+            color: #aaa;
+            cursor: pointer;
+        }
+        
+        .close-btn:hover {
+            color: white;
+        }
+        
+        .login-options {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .login-btn {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            border-radius: 6px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+        
+        .login-btn i {
+            margin-right: 15px;
+            font-size: 24px;
+        }
+        
+        .login-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .btn-phone {
+            background-color: #4285F4;
+        }
+        
+        .btn-facebook {
+            background-color: #3b5998;
+        }
+        
+        .btn-google {
+            background-color: #DB4437;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header-container {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .nav-links {
+                margin-top: 15px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            
+            .nav-links li {
+                margin: 0 10px;
+            }
+            
+            .auth-buttons {
+                margin-top: 15px;
+            }
+            
+            .hero h1 {
+                font-size: 36px;
+            }
+            
+            .hero p {
+                font-size: 18px;
+            }
+            
+            .account-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+            
+            .spin-wheel {
+                width: 250px;
+                height: 250px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .hero h1 {
+                font-size: 28px;
+            }
+            
+            .hero p {
+                font-size: 16px;
+            }
+            
+            .section-title {
+                font-size: 28px;
+            }
+            
+            .account-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .wheel-section {
+                width: 125px;
+                height: 125px;
+            }
+        }
+        
+        /* Additional styling */
+        .highlight-box {
+            background-color: rgba(74, 111, 165, 0.1);
+            border: 1px solid rgba(74, 111, 165, 0.3);
+            border-radius: 6px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .feature-icon {
+            font-size: 40px;
+            color: var(--accent-color);
+            margin-bottom: 15px;
+        }
+        
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 30px;
+            margin: 40px 0;
+        }
+        
+        .feature-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+        
+        .feature-card:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <a href="#" class="logo">GameHub</a>
+            <ul class="nav-links">
+                <li><a href="#buy">Buy Accounts</a></li>
+                <li><a href="#sell">Sell Accounts</a></li>
+                <li><a href="#topup">Top Up</a></li>
+                <li><a href="#history">Purchase History</a></li>
+                <li><a href="#contact">Contact</a></li>
+            </ul>
+            <div class="auth-buttons">
+                <a href="#" class="btn btn-login" id="loginBtn">Login</a>
+                <a href="#" class="btn btn-register">Register</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container hero-content">
+            <h1>Premium Gaming Accounts Marketplace</h1>
+            <p>Buy and sell verified gaming accounts with complete security and instant delivery</p>
+            <button class="btn-hero">Explore Now</button>
+        </div>
+    </section>
+
+    <!-- Buy Accounts Section -->
+    <section class="container" id="buy">
+        <h2 class="section-title">Available Accounts</h2>
+        <div class="account-grid">
+            <!-- Account Card 1 -->
+            <div class="account-card">
+                <div class="account-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c90e9f32-2212-48b6-893d-24b8bbfba2e5.png" alt="League of Legends account with rare skins and high rank">
+                </div>
+                <div class="account-info">
+                    <h3 class="account-title">League of Legends</h3>
+                    <p class="account-game">Level 50 | Diamond Rank</p>
+                    <div class="account-stats">
+                        <span>30+ Skins</span>
+                        <span>Champs: 80</span>
+                    </div>
+                    <p class="account-price">$149.99</p>
+                    <button class="btn-buy">Buy Now</button>
+                </div>
+            </div>
+            
+            <!-- Account Card 2 -->
+            <div class="account-card">
+                <div class="account-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/6ac2732e-4421-4085-b8d9-d6888ffadc50.png" alt="Valorant account with exclusive skins and high rank">
+                </div>
+                <div class="account-info">
+                    <h3 class="account-title">Valorant</h3>
+                    <p class="account-game">Level 45 | Radiant Rank</p>
+                    <div class="account-stats">
+                        <span>Premium Skins</span>
+                        <span>Agents: All</span>
+                    </div>
+                    <p class="account-price">$199.99</p>
+                    <button class="btn-buy">Buy Now</button>
+                </div>
+            </div>
+            
+            <!-- Account Card 3 -->
+            <div class="account-card">
+                <div class="account-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/bfb058b4-9f16-4147-8558-4cc5363cc2a6.png" alt="Genshin Impact account with rare 5-star characters and weapons">
+                </div>
+                <div class="account-info">
+                    <h3 class="account-title">Genshin Impact</h3>
+                    <p class="account-game">AR 55 | 10x 5★</p>
+                    <div class="account-stats">
+                        <span>Characters: 30</span>
+                        <span>Weapons: 5★</span>
+                    </div>
+                    <p class="account-price">$249.99</p>
+                    <button class="btn-buy">Buy Now</button>
+                </div>
+            </div>
+            
+            <!-- Account Card 4 -->
+            <div class="account-card">
+                <div class="account-image">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/8349e2ec-6c34-4f80-acb0-e83509ad3f16.png" alt="Fortnite account with exclusive skins and battle passes">
+                </div>
+                <div class="account-info">
+                    <h3 class="account-title">Fortnite</h3>
+                    <p class="account-game">Season 1 Veteran</p>
+                    <div class="account-stats">
+                        <span>Skins: 150+</span>
+                        <span>BP: All</span>
+                    </div>
+                    <p class="account-price">$179.99</p>
+                    <button class="btn-buy">Buy Now</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sell Accounts Section -->
+    <section class="container" id="sell">
+        <h2 class="section-title">Sell Your Account</h2>
+        <div class="sell-form">
+            <div class="form-group">
+                <label for="game">Game</label>
+                <select id="game" class="form-control">
+                    <option value="">Select Game</option>
+                    <option value="lol">League of Legends</option>
+                    <option value="valorant">Valorant</option>
+                    <option value="genshin">Genshin Impact</option>
+                    <option value="fortnite">Fortnite</option>
+                    <option value="other">Other</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="account-details">Account Details</label>
+                <textarea id="account-details" class="form-control" placeholder="Describe your account (level, rank, achievements, items, etc.)"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="price">Price (USD)</label>
+                <input type="number" id="price" class="form-control" placeholder="Enter your asking price">
+            </div>
+            
+            <div class="form-group">
+                <label>Account Images</label>
+                <div class="file-upload">
+                    <button type="button" class="file-upload-btn">Choose Images</button>
+                    <input type="file" id="account-images" accept="image/*" multiple style="display: none;">
+                    <div id="image-preview-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-top: 10px;"></div>
+                </div>
+            </div>
+            
+            <button type="button" class="btn-submit">Submit For Approval</button>
+        </div>
+    </section>
+
+    <!-- Top Up Section -->
+    <section class="container" id="topup">
+        <h2 class="section-title">Top Up Options</h2>
+        <div class="feature-grid">
+            <!-- Top Up Card 1 -->
+            <div class="feature-card highlight-box">
+                <div class="feature-icon">
+                    <i class="fas fa-credit-card"></i>
+                </div>
+                <h3>Card Top-up</h3>
+                <p>Quickly add funds using credit/debit cards</p>
+                <button class="btn-buy" style="margin-top: 15px;">Top Up Now</button>
+            </div>
+            
+            <!-- Top Up Card 2 -->
+            <div class="feature-card highlight-box">
+                <div class="feature-icon">
+                    <i class="fas fa-wallet"></i>
+                </div>
+                <h3>Wallet Top-up</h3>
+                <p>Add funds to your GameHub wallet for faster purchases</p>
+                <button class="btn-buy" style="margin-top: 15px;">Top Up Now</button>
+            </div>
+            
+            <!-- Top Up Card 3 -->
+            <div class="feature-card highlight-box">
+                <div class="feature-icon">
+                    <i class="fas fa-gift"></i>
+                </div>
+                <h3>Gift Cards</h3>
+                <p>Redeem popular gaming gift cards</p>
+                <button class="btn-buy" style="margin-top: 15px;">Redeem Now</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Lucky Spin Section -->
+    <section class="container">
+        <h2 class="section-title">Lucky Spin</h2>
+        <div class="spin-container">
+            <div class="spin-wheel" id="spinWheel">
+                <div class="wheel-section" style="transform: rotate(0deg); background-color: #4a6fa5;">Free $5</div>
+                <div class="wheel-section" style="transform: rotate(60deg); background-color: #3c5b8a;">Account 10%</div>
+                <div class="wheel-section" style="transform: rotate(120deg); background-color: #2e7d32;">Discount 25%</div>
+                <div class="wheel-section" style="transform: rotate(180deg); background-color: #c62828;">Try Again</div>
+                <div class="wheel-section" style="transform: rotate(240deg); background-color: #4a6fa5;">Account 5%</div>
+                <div class="wheel-section" style="transform: rotate(300deg); background-color: #3c5b8a;">Discount 10%</div>
+                <div class="wheel-center"></div>
+            </div>
+            <button class="btn-spin" id="spinBtn">Spin Now (1 token)</button>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section class="container" id="contact">
+        <h2 class="section-title">Contact Us</h2>
+        <div class="highlight-box">
+            <div class="feature-grid">
+                <div>
+                    <h3><i class="fas fa-envelope"></i> Email</h3>
+                    <p>support@gamehub.com</p>
+                </div>
+                <div>
+                    <h3><i class="fas fa-phone"></i> Phone</h3>
+                    <p>+1 (555) 123-4567</p>
+                </div>
+                <div>
+                    <h3><i class="fas fa-comments"></i> Live Chat</h3>
+                    <p>Available 24/7</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-container">
+            <div class="footer-col">
+                <h3>GameHub</h3>
+                <p>Your premium marketplace for buying and selling gaming accounts with complete security.</p>
+            </div>
+            <div class="footer-col">
+                <h3>Quick Links</h3>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#buy">Buy Accounts</a></li>
+                    <li><a href="#sell">Sell Accounts</a></li>
+                    <li><a href="#topup">Top Up</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Support</h3>
+                <ul>
+                    <li><a href="#">FAQ</a></li>
+                    <li><a href="#">Terms of Service</a></li>
+                    <li><a href="#">Privacy Policy</a></li>
+                    <li><a href="#contact">Contact Us</a></li>
+                </ul>
+            </div>
+            <div class="footer-col">
+                <h3>Connect With Us</h3>
+                <div class="social-links" style="display: flex; gap: 15px;">
+                    <a href="#" style="color: #aaa;"><i class="fab fa-facebook-f"></i></a>
+                    <a href="#" style="color: #aaa;"><i class="fab fa-twitter"></i></a>
+                    <a href="#" style="color: #aaa;"><i class="fab fa-instagram"></i></a>
+                    <a href="#" style="color: #aaa;"><i class="fab fa-discord"></i></a>
+                </div>
+            </div>
+        </div>
+        <div class="copyright">
+            <p>© 2023 GameHub. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <h2 style="text-align: center; margin-bottom: 20px;">Login to Your Account</h2>
+            <div class="login-options">
+                <a href="#" class="login-btn btn-phone">
+                    <i class="fas fa-mobile-alt"></i>
+                    Continue with Phone Number
+                </a>
+                <a href="#" class="login-btn btn-facebook">
+                    <i class="fab fa-facebook-f"></i>
+                    Continue with Facebook
+                </a>
+                <a href="#" class="login-btn btn-google">
+                    <i class="fab fa-google"></i>
+                    Continue with Google
+                </a>
+                <a href="#" class="login-btn btn-facebook" onclick="facebookLogin()">
+  <i class="fab fa-facebook-f"></i>
+  Continue with Facebook
+</a>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Login Modal Functionality
+        const modal = document.getElementById('loginModal');
+        const loginBtn = document.getElementById('loginBtn');
+        const closeBtn = document.querySelector('.close-btn');
+        
+        loginBtn.onclick = function(e) {
+            e.preventDefault();
+            modal.style.display = 'block';
+        }
+        
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+        
+        window.onclick = function(e) {
+            if (e.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+        
+        // Image Upload Preview
+        const fileUploadBtn = document.querySelector('.file-upload-btn');
+        const accountImages = document.getElementById('account-images');
+        const imagePreviewContainer = document.getElementById('image-preview-container');
+        
+        fileUploadBtn.onclick = function() {
+            accountImages.click();
+        }
+        
+        accountImages.addEventListener('change', function(e) {
+            imagePreviewContainer.innerHTML = '';
+            const files = e.target.files;
+            
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                if (file.type.match('image.*')) {
+                    const reader = new FileReader();
+                    
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        img.style.width = '100px';
+                        img.style.height = '100px';
+                        img.style.objectFit = 'cover';
+                        img.style.borderRadius = '4px';
+                        imagePreviewContainer.appendChild(img);
+                    }
+                    
+                    reader.readAsDataURL(file);
+                }
+            }
+            
+            if (files.length > 0) {
+                imagePreviewContainer.style.display = 'grid';
+            }
+        });
+        
+        // Lucky Spin Functionality
+        const spinBtn = document.getElementById('spinBtn');
+        const spinWheel = document.getElementById('spinWheel');
+        let spinning = false;
+        
+        spinBtn.onclick = function() {
+            if (spinning) return;
+            
+            spinning = true;
+            const randomDegree = Math.floor(Math.random() * 360) + 360 * 5; // At least 5 full rotations
+            spinWheel.style.transition = 'transform 5s cubic-bezier(0.17, 0.67, 0.21, 0.99)';
+            spinWheel.style.transform = `rotate(${-randomDegree}deg)`;
+            
+            setTimeout(function() {
+                spinning = false;
+                // Here you would typically determine the prize based on the final position
+                alert('Congratulations! You won a discount!');
+                
+                // Reset wheel position (without animation)
+                setTimeout(function() {
+                    spinWheel.style.transition = 'none';
+                    spinWheel.style.transform = 'rotate(0deg)';
+                    
+                    // Force reflow to ensure CSS updates properly
+                    void spinWheel.offsetWidth;
+                }, 100);
+            }, 5000);
+        };
+    window.onload = function () {
+    google.accounts.id.initialize({
+      client_id: "YOUR_GOOGLE_CLIENT_ID", // ← Thay bằng ID thật
+      callback: handleGoogleCredentialResponse
+    });
+
+    google.accounts.id.renderButton(
+      document.querySelector('.btn-google'),
+      { theme: "filled_black", size: "large" }
+    );
+  };
+
+  function handleGoogleCredentialResponse(response) {
+    console.log("Google Token ID: ", response.credential);
+    // Gửi token này về backend để xác thực
+  }</script>
+<script>
+  window.fbAsyncInit = function() {
+    FB.init({
+      appId      : 'YOUR_FACEBOOK_APP_ID', // ← Thay bằng App ID thật
+      cookie     : true,
+      xfbml      : true,
+      version    : 'v18.0'
+    });
+  };
+
+  (function(d, s, id){
+     var js, fjs = d.getElementsByTagName(s)[0];
+     if (d.getElementById(id)) return;
+     js = d.createElement(s); js.id = id;
+     js.src = "https://connect.facebook.net/en_US/sdk.js";
+     fjs.parentNode.insertBefore(js, fjs);
+   }(document, 'script', 'facebook-jssdk'));
+function facebookLogin() {
+  FB.login(function(response) {
+    if (response.authResponse) {
+      FB.api('/me', { fields: 'name,email' }, function(profile) {
+        console.log('Facebook user:', profile);
+        // Gửi profile hoặc token về backend xử lý
+      });
+    } else {
+      console.log('User cancelled login');
+    }
+  }, { scope: 'public_profile,email' });
+}
+
+</script>
+
+</body>
+</html>
+
