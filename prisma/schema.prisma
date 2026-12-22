@@ -1,0 +1,102 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String?       @unique
+  phone        String?       @unique
+  passwordHash String
+  role         String        @default("USER") // USER | ADMIN
+  balance      Float         @default(0)
+  spinTokens   Int           @default(1)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  listings     GameAccount[] @relation("SellerAccounts")
+  orders       Order[]
+  transactions Transaction[]
+  vouchers     Voucher[]
+}
+
+model GameAccount {
+  id          String   @id @default(cuid())
+  title       String
+  game        String   // lol | valorant | genshin | fortnite | other
+  gameLabel   String
+  rankLevel   String
+  statsLeft   String
+  statsRight  String
+  description String
+  price       Float
+  images      String   // JSON string array of image URLs
+  credentials String   // JSON string: { username, password, email, note }
+  status      String   @default("PENDING") // PENDING | AVAILABLE | SOLD | REJECTED
+  sellerId    String
+  seller      User     @relation("SellerAccounts", fields: [sellerId], references: [id])
+  order       Order?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  buyerId        String
+  buyer          User        @relation(fields: [buyerId], references: [id])
+  accountId      String      @unique
+  account        GameAccount @relation(fields: [accountId], references: [id])
+  originalPrice  Float
+  discountAmount Float       @default(0)
+  finalPrice     Float
+  voucherCode    String?
+  createdAt      DateTime    @default(now())
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  type        String   // TOPUP | PURCHASE | SALE_PAYOUT | SPIN_REWARD | SPIN_COST | GIFT_CARD
+  amount      Float
+  description String
+  method      String?
+  status      String   @default("COMPLETED")
+  createdAt   DateTime @default(now())
+}
+
+model Voucher {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id])
+  code            String   @unique
+  discountPercent Int
+  isUsed          Boolean  @default(false)
+  createdAt       DateTime @default(now())
+}
+
+model GiftCode {
+  id         String   @id @default(cuid())
+  code       String   @unique
+  amount     Float
+  spinTokens Int      @default(0)
+  maxUses    Int      @default(100)
+  usedCount  Int      @default(0)
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+}
+
+model SupportTicket {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  status    String   @default("OPEN") // OPEN | RESOLVED
+  createdAt DateTime @default(now())
+}
