@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { decryptCredentials } from '@/lib/crypto';
 
 export async function GET() {
   try {
@@ -9,11 +10,13 @@ export async function GET() {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const [orders, transactions, vouchers, listings] = await Promise.all([
+    const [orders, transactions, vouchers, listings, withdrawals] = await Promise.all([
       prisma.order.findMany({
         where: { buyerId: user.id },
         orderBy: { createdAt: 'desc' },
         include: {
+          dispute: true,
+          review: true,
           account: {
             select: {
               id: true,
@@ -49,6 +52,10 @@ export async function GET() {
           createdAt: true,
         },
       }),
+      prisma.withdrawal.findMany({
+        where: { userId: user.id },
+        orderBy: { createdAt: 'desc' },
+      }),
     ]);
 
     const formattedOrders = orders.map((o) => ({
@@ -56,7 +63,7 @@ export async function GET() {
       account: {
         ...o.account,
         images: JSON.parse(o.account.images || '[]') as string[],
-        credentials: JSON.parse(o.account.credentials || '{}'),
+        credentials: decryptCredentials(o.account.credentials),
       },
     }));
 
@@ -65,6 +72,7 @@ export async function GET() {
       transactions,
       vouchers,
       listings,
+      withdrawals,
     });
   } catch (error) {
     console.error('GET /api/history error:', error);

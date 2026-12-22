@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
+import { decryptCredentials } from '@/lib/crypto';
 
 export async function POST(
   req: Request,
@@ -118,7 +119,7 @@ export async function POST(
 
       return {
         order,
-        credentials: JSON.parse(account.credentials),
+        credentials: decryptCredentials(account.credentials),
         newBalance: updatedBuyer.balance,
       };
     });

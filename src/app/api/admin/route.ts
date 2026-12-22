@@ -8,7 +8,7 @@ export async function GET() {
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
   }
 
-  const [accounts, orders, usersCount, giftCodes, tickets] = await Promise.all([
+  const [accounts, orders, usersCount, giftCodes, tickets, withdrawals, disputes] = await Promise.all([
     prisma.gameAccount.findMany({
       orderBy: { createdAt: 'desc' },
       include: { seller: { select: { name: true, email: true } } },
@@ -23,6 +23,19 @@ export async function GET() {
     prisma.user.count(),
     prisma.giftCode.findMany({ orderBy: { createdAt: 'desc' } }),
     prisma.supportTicket.findMany({ orderBy: { createdAt: 'desc' } }),
+    prisma.withdrawal.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: { user: { select: { name: true, email: true } } },
+    }),
+    prisma.dispute.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        buyer: { select: { name: true, email: true } },
+        order: {
+          include: { account: { select: { title: true, sellerId: true } } },
+        },
+      },
+    }),
   ]);
 
   const totalRevenue = orders.reduce((sum, o) => sum + o.finalPrice, 0);
@@ -33,6 +46,8 @@ export async function GET() {
       totalOrders: orders.length,
       totalRevenue,
       pendingAccounts: accounts.filter((a) => a.status === 'PENDING').length,
+      pendingWithdrawals: withdrawals.filter((w) => w.status === 'PENDING').length,
+      openDisputes: disputes.filter((d) => d.status === 'OPEN').length,
     },
     accounts: accounts.map((a) => ({
       ...a,
@@ -41,6 +56,8 @@ export async function GET() {
     orders,
     giftCodes,
     tickets,
+    withdrawals,
+    disputes,
   });
 }
 
@@ -86,6 +103,86 @@ export async function PATCH(req: Request) {
       data: { status: 'RESOLVED' },
     });
     return NextResponse.json({ ticket: updated });
+  }
+
+  if (body.action === 'review_withdrawal') {
+    const { withdrawalId, status } = body;
+    if (!['PAID', 'REJECTED'].includes(status)) {
+      return NextResponse.json({ error: 'Invalid withdrawal status' }, { status: 400 });
+    }
+
+    const withdrawal = await prisma.withdrawal.findUnique({ where: { id: withdrawalId } });
+    if (!withdrawal || withdrawal.status !== 'PENDING') {
+      return NextResponse.json({ error: 'Withdrawal not found or already processed' }, { status: 400 });
+    }
+
+    if (status === 'REJECTED') {
+      await prisma.$transaction([
+        prisma.withdrawal.update({ where: { id: withdrawalId }, data: { status: 'REJECTED' } }),
+        prisma.user.update({
+          where: { id: withdrawal.userId },
+          data: { balance: { increment: withdrawal.amount } },
+        }),
+        prisma.transaction.create({
+          data: {
+            userId: withdrawal.userId,
+            type: 'REFUND',
+            amount: withdrawal.amount,
+            description: `Withdrawal rejected & refunded (${withdrawal.method})`,
+            method: withdrawal.method,
+          },
+        }),
+      ]);
+    } else {
+      await prisma.withdrawal.update({ where: { id: withdrawalId }, data: { status: 'PAID' } });
+    }
+
+    return NextResponse.json({ ok: true });
+  }
+
+  if (body.action === 'resolve_dispute') {
+    const { disputeId, decision, resolution } = body;
+    if (!['REFUNDED', 'DISMISSED'].includes(decision)) {
+      return NextResponse.json({ error: 'Invalid dispute decision' }, { status: 400 });
+    }
+
+    const dispute = await prisma.dispute.findUnique({
+      where: { id: disputeId },
+      include: { order: { include: { account: true } } },
+    });
+
+    if (!dispute || dispute.status !== 'OPEN') {
+      return NextResponse.json({ error: 'Dispute not found or already resolved' }, { status: 400 });
+    }
+
+    if (decision === 'REFUNDED') {
+      await prisma.$transaction([
+        prisma.dispute.update({
+          where: { id: disputeId },
+          data: { status: 'REFUNDED', resolution: resolution || 'Refunded to buyer wallet.' },
+        }),
+        prisma.user.update({
+          where: { id: dispute.buyerId },
+          data: { balance: { increment: dispute.order.finalPrice } },
+        }),
+        prisma.transaction.create({
+          data: {
+            userId: dispute.buyerId,
+            type: 'REFUND',
+            amount: dispute.order.finalPrice,
+            description: `Dispute refund for ${dispute.order.account.title}`,
+            method: 'ESCROW',
+          },
+        }),
+      ]);
+    } else {
+      await prisma.dispute.update({
+        where: { id: disputeId },
+        data: { status: 'DISMISSED', resolution: resolution || 'Dispute dismissed after review.' },
+      });
+    }
+
+    return NextResponse.json({ ok: true });
   }
 
   return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

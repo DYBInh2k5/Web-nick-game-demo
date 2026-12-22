@@ -23,6 +23,10 @@ model User {
   orders       Order[]
   transactions Transaction[]
   vouchers     Voucher[]
+  withdrawals  Withdrawal[]
+  disputes     Dispute[]
+  reviewsGiven Review[]      @relation("ReviewsGiven")
+  reviewsGot   Review[]      @relation("ReviewsReceived")
 }
 
 model GameAccount {
@@ -56,6 +60,8 @@ model Order {
   finalPrice     Float
   voucherCode    String?
   createdAt      DateTime    @default(now())
+  dispute        Dispute?
+  review         Review?
 }
 
 model Transaction {
@@ -98,5 +104,43 @@ model SupportTicket {
   subject   String
   message   String
   status    String   @default("OPEN") // OPEN | RESOLVED
+  createdAt DateTime @default(now())
+}
+
+model Withdrawal {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  amount      Float
+  method      String   // BANK | MOMO | PAYPAL
+  destination String   // Account number / email / phone
+  status      String   @default("PENDING") // PENDING | PAID | REJECTED
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Dispute {
+  id         String   @id @default(cuid())
+  orderId    String   @unique
+  order      Order    @relation(fields: [orderId], references: [id])
+  buyerId    String
+  buyer      User     @relation(fields: [buyerId], references: [id])
+  reason     String
+  status     String   @default("OPEN") // OPEN | REFUNDED | DISMISSED
+  resolution String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  orderId   String   @unique
+  order     Order    @relation(fields: [orderId], references: [id])
+  buyerId   String
+  buyer     User     @relation("ReviewsGiven", fields: [buyerId], references: [id])
+  sellerId  String
+  seller    User     @relation("ReviewsReceived", fields: [sellerId], references: [id])
+  rating    Int      // 1..5
+  comment   String
   createdAt DateTime @default(now())
 }

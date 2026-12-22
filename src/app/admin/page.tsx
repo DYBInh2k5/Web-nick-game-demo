@@ -1,7 +1,18 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
-import { Check, X, Shield, Users, DollarSign, ShoppingBag, Clock, Gift } from 'lucide-react';
+import {
+  Check,
+  X,
+  Shield,
+  Users,
+  DollarSign,
+  ShoppingBag,
+  Clock,
+  Gift,
+  Banknote,
+  AlertTriangle,
+} from 'lucide-react';
 import { useAuth } from '@/components/AuthProvider';
 import { useToast } from '@/components/ToastProvider';
 
@@ -33,6 +44,23 @@ interface TicketItem {
   createdAt: string;
 }
 
+interface WithdrawalItem {
+  id: string;
+  amount: number;
+  method: string;
+  destination: string;
+  status: string;
+  user: { name: string; email: string | null };
+}
+
+interface DisputeItem {
+  id: string;
+  reason: string;
+  status: string;
+  buyer: { name: string; email: string | null };
+  order: { finalPrice: number; account: { title: string } };
+}
+
 export default function AdminPage() {
   const { user } = useAuth();
   const { showToast } = useToast();
@@ -42,10 +70,14 @@ export default function AdminPage() {
     totalOrders: 0,
     totalRevenue: 0,
     pendingAccounts: 0,
+    pendingWithdrawals: 0,
+    openDisputes: 0,
   });
   const [accounts, setAccounts] = useState<AdminAccount[]>([]);
   const [giftCodes, setGiftCodes] = useState<GiftCodeItem[]>([]);
   const [tickets, setTickets] = useState<TicketItem[]>([]);
+  const [withdrawals, setWithdrawals] = useState<WithdrawalItem[]>([]);
+  const [disputes, setDisputes] = useState<DisputeItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [newCode, setNewCode] = useState('');
@@ -66,6 +98,8 @@ export default function AdminPage() {
         setAccounts(data.accounts || []);
         setGiftCodes(data.giftCodes || []);
         setTickets(data.tickets || []);
+        setWithdrawals(data.withdrawals || []);
+        setDisputes(data.disputes || []);
       }
     } finally {
       setLoading(false);
@@ -87,6 +121,30 @@ export default function AdminPage() {
       fetchAdminData();
     } else {
       showToast('Failed to update account status', 'error');
+    }
+  }
+
+  async function reviewWithdrawal(withdrawalId: string, status: 'PAID' | 'REJECTED') {
+    const res = await fetch('/api/admin', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'review_withdrawal', withdrawalId, status }),
+    });
+    if (res.ok) {
+      showToast(`Withdrawal marked ${status}`, 'success');
+      fetchAdminData();
+    }
+  }
+
+  async function resolveDispute(disputeId: string, decision: 'REFUNDED' | 'DISMISSED') {
+    const res = await fetch('/api/admin', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'resolve_dispute', disputeId, decision }),
+    });
+    if (res.ok) {
+      showToast(`Dispute ${decision}`, 'success');
+      fetchAdminData();
     }
   }
 
@@ -163,8 +221,10 @@ export default function AdminPage() {
         </div>
         <div className="bg-[#1e1e1e] p-5 rounded-lg border border-white/10">
           <Clock className="w-5 h-5 text-amber-400 mb-2" />
-          <p className="text-xs text-gray-400">Pending Approvals</p>
-          <p className="text-2xl font-bold text-amber-400">{stats.pendingAccounts}</p>
+          <p className="text-xs text-gray-400">Pending Items</p>
+          <p className="text-2xl font-bold text-amber-400">
+            {stats.pendingAccounts + stats.pendingWithdrawals + stats.openDisputes}
+          </p>
         </div>
       </div>
 
@@ -239,6 +299,90 @@ export default function AdminPage() {
             </table>
           </div>
         )}
+      </div>
+
+      {/* Withdrawals + Disputes */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="bg-[#1e1e1e] p-5 rounded-lg border border-white/10">
+          <h2 className="font-semibold text-white flex items-center gap-2 mb-4">
+            <Banknote className="w-5 h-5 text-emerald-400" /> Seller Withdrawals
+          </h2>
+          {withdrawals.length === 0 ? (
+            <p className="text-sm text-gray-400">No withdrawal requests.</p>
+          ) : (
+            <div className="space-y-2.5 text-xs">
+              {withdrawals.map((w) => (
+                <div key={w.id} className="bg-[#121212] p-3 rounded border border-white/5 flex justify-between items-center">
+                  <div>
+                    <span className="font-semibold text-white block">
+                      {w.user.name} — ${w.amount.toFixed(2)}
+                    </span>
+                    <span className="text-gray-400">
+                      {w.method}: {w.destination}
+                    </span>
+                  </div>
+                  {w.status === 'PENDING' ? (
+                    <div className="flex gap-1.5">
+                      <button
+                        onClick={() => reviewWithdrawal(w.id, 'PAID')}
+                        className="px-2.5 py-1 bg-[#2e7d32] text-white rounded cursor-pointer"
+                      >
+                        Mark Paid
+                      </button>
+                      <button
+                        onClick={() => reviewWithdrawal(w.id, 'REJECTED')}
+                        className="px-2.5 py-1 bg-[#c62828] text-white rounded cursor-pointer"
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  ) : (
+                    <span className="text-emerald-400 font-semibold">{w.status}</span>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="bg-[#1e1e1e] p-5 rounded-lg border border-white/10">
+          <h2 className="font-semibold text-white flex items-center gap-2 mb-4">
+            <AlertTriangle className="w-5 h-5 text-red-400" /> Buyer Disputes
+          </h2>
+          {disputes.length === 0 ? (
+            <p className="text-sm text-gray-400">No disputes opened.</p>
+          ) : (
+            <div className="space-y-2.5 text-xs">
+              {disputes.map((d) => (
+                <div key={d.id} className="bg-[#121212] p-3 rounded border border-white/5 space-y-2">
+                  <div className="flex justify-between">
+                    <span className="font-semibold text-white">
+                      {d.buyer.name} — {d.order.account.title} (${d.order.finalPrice.toFixed(2)})
+                    </span>
+                    <span className="text-amber-300 font-semibold">{d.status}</span>
+                  </div>
+                  <p className="text-gray-300">{d.reason}</p>
+                  {d.status === 'OPEN' && (
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => resolveDispute(d.id, 'REFUNDED')}
+                        className="px-2.5 py-1 bg-[#c62828] text-white rounded cursor-pointer"
+                      >
+                        Refund Buyer
+                      </button>
+                      <button
+                        onClick={() => resolveDispute(d.id, 'DISMISSED')}
+                        className="px-2.5 py-1 bg-[#333] text-white rounded cursor-pointer"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Gift Codes + Support Tickets */}

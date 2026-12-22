@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getCurrentUser } from '@/lib/auth';
 import { GAME_LABEL_MAP } from '@/lib/constants';
+import { encryptCredentials } from '@/lib/crypto';
 
 export async function GET(req: Request) {
   try {
@@ -129,7 +130,7 @@ export async function POST(req: Request) {
         description,
         price,
         images: JSON.stringify(images),
-        credentials: JSON.stringify({
+        credentials: encryptCredentials({
           username: credUsername,
           password: credPassword,
           email: credEmail,

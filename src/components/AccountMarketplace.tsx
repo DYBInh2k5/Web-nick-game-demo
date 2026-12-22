@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Search, ShoppingCart, X, CheckCircle2, Tag, ShieldCheck, Copy } from 'lucide-react';
 import { GAME_OPTIONS } from '@/lib/constants';
 import { useAuth } from './AuthProvider';
@@ -190,7 +191,9 @@ export function AccountMarketplace() {
               </div>
 
               <div className="p-5 flex-1 flex flex-col">
-                <h3 className="text-lg font-bold text-white mb-1">{acc.title}</h3>
+                <Link href={`/accounts/${acc.id}`} className="hover:text-[#4a6fa5] transition">
+                  <h3 className="text-lg font-bold text-white mb-1">{acc.title}</h3>
+                </Link>
                 <p className="text-sm text-gray-400 mb-3">{acc.rankLevel}</p>
                 <div className="flex justify-between text-xs text-gray-400 mb-4">
                   <span>{acc.statsLeft}</span>
@@ -198,16 +201,24 @@ export function AccountMarketplace() {
                 </div>
                 <div className="mt-auto">
                   <p className="text-2xl font-bold text-[#2e7d32] mb-3">${acc.price.toFixed(2)}</p>
-                  <button
-                    onClick={() => {
-                      setSelectedAccount(acc);
-                      setDeliveredCreds(null);
-                      setVoucherCode('');
-                    }}
-                    className="w-full py-2.5 bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-semibold rounded transition cursor-pointer flex items-center justify-center gap-2"
-                  >
-                    <ShoppingCart className="w-4 h-4" /> Buy Now
-                  </button>
+                  <div className="flex gap-2">
+                    <Link
+                      href={`/accounts/${acc.id}`}
+                      className="px-3 py-2.5 bg-[#121212] hover:bg-[#2a2a2a] text-gray-200 text-sm font-medium rounded border border-white/10 transition"
+                    >
+                      Details
+                    </Link>
+                    <button
+                      onClick={() => {
+                        setSelectedAccount(acc);
+                        setDeliveredCreds(null);
+                        setVoucherCode('');
+                      }}
+                      className="flex-1 py-2.5 bg-[#2e7d32] hover:bg-[#1b5e20] text-white font-semibold rounded transition cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <ShoppingCart className="w-4 h-4" /> Buy Now
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
